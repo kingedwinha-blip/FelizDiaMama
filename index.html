@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Día, Mamá</title>
+    <style>
+        :root {
+            --color-amor: #ff007f;
+            --color-luz: #00f3ff;
+            --fondo: #0a0a12;
+            --neon-glow: 0 0 20px var(--color-luz), 0 0 40px var(--color-amor);
+        }
+
+        body {
+            background-color: var(--fondo);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: -1;
+        }
+
+        .heart-particle {
+            position: fixed;
+            color: var(--color-amor);
+            font-size: 25px;
+            pointer-events: none;
+            z-index: 9999;
+            filter: drop-shadow(0 0 5px var(--color-amor));
+            animation: explode 2s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0); opacity: 0; }
+        }
+
+        .card {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            background: #0f0f1e;
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            z-index: 1;
+            overflow-x: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            perspective: 1200px;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            height: 200%;
+            width: 200%;
+            background-image: conic-gradient(transparent, transparent, transparent, var(--color-amor), var(--color-luz));
+            top: -50%;
+            left: -50%;
+            animation: rotate 4s linear infinite;
+            z-index: -2;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            inset: 5px;
+            background: #0f0f1e;
+            border-radius: 25px;
+            z-index: -1;
+        }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .page {
+            display: none;
+            opacity: 0;
+            filter: blur(10px);
+            transform: rotateY(-90deg) scale(0.8) translateX(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            backface-visibility: hidden;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            filter: blur(0);
+            transform: rotateY(0deg) scale(1) translateX(0);
+        }
+
+        h1 {
+            font-size: 3em;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--color-luz));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            text-transform: uppercase;
+            filter: drop-shadow(0 0 10px var(--color-luz));
+        }
+
+        .subtitulo {
+            color: var(--color-amor);
+            letter-spacing: 5px;
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--color-amor);
+        }
+
+        .subtitulo-especial {
+            color: #ff3399;
+            display: inline-block;
+            padding: 12px 25px;
+            border: 3px solid #ff3399;
+            border-radius: 15px;
+            font-size: 1.4em;
+            text-shadow: 0 0 15px #ff3399;
+            box-shadow: 0 0 20px rgba(255, 51, 153, 0.5);
+            animation: pulse-pink-border 2s infinite alternate;
+            margin-bottom: 25px;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: rgba(255, 51, 153, 0.05);
+        }
+
+        @keyframes pulse-pink-border {
+            0% { transform: scale(1); box-shadow: 0 0 10px #ff3399; border-color: #ff3399; }
+            100% { transform: scale(1.08); box-shadow: 0 0 30px #ff3399, inset 0 0 10px rgba(255, 51, 153, 0.4); border-color: #ff66b2; }
+        }
+
+        .frase-contenedor {
+            position: relative;
+            min-height: 180px;
+            margin: 20px 0;
+            padding: 25px;
+            font-size: 1.4em;
+            line-height: 1.5;
+            color: #fff;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--color-luz);
+            box-shadow: 0 0 15px var(--color-luz), inset 0 0 15px rgba(0, 243, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .foto-marco {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid var(--color-luz);
+            box-shadow: 0 0 30px var(--color-luz);
+            margin-bottom: 20px;
+        }
+
+        .foto-marco img { width: 100%; height: 100%; object-fit: cover; }
+
+        .btn-agrandar {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: var(--color-luz);
+            color: black;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8em;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--color-luz);
+            z-index: 5;
+            text-transform: uppercase;
+        }
+
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(15px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .fullscreen-overlay img {
+            max-width: 90%;
+            max-height: 80%;
+            border: 2px solid var(--color-amor);
+            box-shadow: 0 0 30px var(--color-amor);
+            border-radius: 10px;
+        }
+
+        .btn-atras {
+            margin-top: 20px;
+            background: var(--color-amor);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--color-amor);
+            text-transform: uppercase;
+        }
+
+        .video-box {
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid var(--color-amor);
+            box-shadow: 0 0 30px var(--color-amor);
+            background: #000;
+        }
+
+        video { width: 100%; display: block; }
+
+        .botones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--color-luz);
+            color: white;
+            padding: 15px 5px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.4s;
+            font-size: 0.95em;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+
+        button:hover {
+            background: var(--color-luz);
+            color: #000;
+            box-shadow: 0 0 25px var(--color-luz);
+            transform: scale(1.05);
+        }
+
+        .btn-nav-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            grid-column: span 2;
+            margin-top: 10px;
+        }
+
+        .btn-next {
+            background: linear-gradient(90deg, var(--color-amor), #ff4d94);
+            border: none;
+            color: white;
+            font-size: 1.1em;
+            padding: 15px;
+            box-shadow: 0 0 20px var(--color-amor);
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn-full {
+            grid-column: span 2;
+        }
+
+        /* FOOTER CON BORDE ANIMADO 3 COLORES */
+        footer {
+            position: relative;
+            margin-top: 35px;
+            padding: 12px 20px;
+            font-size: 1em;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            display: inline-block;
+            border-radius: 50px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                var(--color-amor), 
+                var(--color-luz), 
+                #ffffff, 
+                var(--color-amor)
+            );
+            animation: rotate 3s linear infinite;
+            z-index: -2;
+        }
+
+        footer::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: #0f0f1e;
+            border-radius: 47px;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body onclick="createHeartExplosion(event)">
+
+    <div class="stars"></div>
+
+    <div class="fullscreen-overlay" id="overlay">
+        <img id="fullImg" src="" alt="Vista completa">
+        <button class="btn-atras" onclick="closeImage()">Retroceder atrás</button>
+    </div>
+
+    <div class="card">
+        <div class="page active" id="page1">
+            <h1>Feliz Día Mamá💕</h1>
+            <div class="subtitulo">A MI ETERNA REINA</div>
+            <div class="frase-contenedor">
+                Muy feliz Día de la Madre a la mejor mamá del universo🌎 Gracias por hacer de mi vida algo tan lindo y por llenarme de amor cada día. Quiero que sepas que te admiro mucho y que siempre voy a estar para ti, igual que tú siempre estuviste para mí. Te adoro, mamá, Disfruta mucho tu día💗💕.
+            </div>
+            <button class="btn-next btn-full" onclick="showPage(2)">ENTRA A MI CORAZÓN ✨</button>
+        </div>
+
+        <div class="page" id="page2">
+            <div class="subtitulo-especial">PROMESAS Y DESEOS</div>
+            <div class="frase-contenedor" id="frase-dinamica">
+                Cada uno de estos botones es un pedacito de mi alma dedicado a ti. Presiónalos y descubre cuánto te admiro...
+            </div>
+            <div class="botones">
+                <button onclick="cambiarTexto(0)">ALEGRÍA</button>
+                <button onclick="cambiarTexto(1)">FUERZA</button>
+                <button onclick="cambiarTexto(2)">LEGADO</button>
+                <button onclick="cambiarTexto(3)">MI PROMESA</button>
+                <button onclick="cambiarTexto(4)">MI PACTO</button>
+                <button onclick="cambiarTexto(5)">PROTECCIÓN</button>
+                <button onclick="cambiarTexto(6)">TU LUZ</button>
+                <button onclick="cambiarTexto(7)">GRATITUD</button>
+                <div class="btn-nav-container">
+                    <button class="btn-next" onclick="showPage(1)">ANTERIOR</button>
+                    <button class="btn-next" onclick="showPage(3)">SIGUIENTE 🎬</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="page3">
+            <div class="subtitulo-especial">PARA TI MAMÁ</div>
+            <div class="video-box">
+                <video id="reproductor" controls>
+                    <source src="mama.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(2)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(4)">SIGUIENTE 📸</button>
+            </div>
+        </div>
+
+        <div class="page" id="page4">
+            <div class="subtitulo-especial">RECUERDO SAGRADO - 1/6</div>
+            <div class="foto-marco">
+                <img src="foto1.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto1.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                Tus abrazos son el único lugar en el mundo donde me siento completamente a salvo. Que este día sea apenas el comienzo de un año lleno de bendiciones y risas interminables.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(3)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(5)">SIGUIENTE ❤️</button>
+            </div>
+        </div>
+
+        <div class="page" id="page5">
+            <div class="subtitulo-especial">TU NOBLEZA - 2/6</div>
+            <div class="foto-marco">
+                <img src="foto2.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto2.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                Me enseñaste que la verdadera valentía no es la ausencia de miedo, sino el amor que te impulsa a seguir adelante por los tuyos. ¡Eres mi heroína de la vida real!.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(4)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(6)">SIGUIENTE 🌹</button>
+            </div>
+        </div>
+
+        <div class="page" id="page6">
+            <div class="subtitulo-especial">TU LUZ - 3/6</div>
+            <div class="foto-marco">
+                <img src="foto3.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto3.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                Tu sonrisa tiene el poder de iluminar mis días más oscuros. Pido a la vida que nunca te falten motivos para brillar, porque tu felicidad es también la mía.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(5)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(7)">SIGUIENTE 💫</button>
+            </div>
+        </div>
+
+        <div class="page" id="page7">
+            <div class="subtitulo-especial">UNIÓN ETERNA - 4/6</div>
+            <div class="foto-marco">
+                <img src="foto4.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto4.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                No importa cuánto crezca o a dónde me lleve el destino, siempre seré ese niño que busca tu consejo y tu calor. Gracias por ser mi raíz y mi norte.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(6)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(8)">SIGUIENTE 💖</button>
+            </div>
+        </div>
+
+        <div class="page" id="page8">
+            <div class="subtitulo-especial">AGRADECIMIENTO - 5/6</div>
+            <div class="foto-marco">
+                <img src="foto5.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto5.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                Si volviera a nacer mil veces, en todas pediría que fueras tú mi madre. Eres la obra maestra de la creación y mi orgullo más grande. ¡Disfruta tu día!.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(7)">ANTERIOR</button>
+                <button class="btn-next" onclick="showPage(9)">SIGUIENTE 🎀</button>
+            </div>
+        </div>
+
+        <div class="page" id="page9">
+            <div class="subtitulo-especial">AMOR INFINITO - 6/6</div>
+            <div class="foto-marco">
+                <img src="foto6.jpg">
+                <button class="btn-agrandar" onclick="expandImage('foto6.jpg')">Agrandar</button>
+            </div>
+            <div class="frase-contenedor">
+                Gracias por cada sacrificio silencioso, por cada oración y por creer en mí incluso cuando yo no lo hacía. Eres mi todo mamá. ¡MUCHAS FELICIDADES!💗.
+            </div>
+            <div class="btn-nav-container">
+                <button class="btn-next" onclick="showPage(8)">ANTERIOR</button>
+                <button class="btn-next" style="background: var(--color-luz); color: #000;" onclick="showPage(1)">REPETIR 🔄</button>
+            </div>
+        </div>
+
+        <footer>Con toda mi admiración y amor infinito</footer>
+    </div>
+
+    <script>
+        function expandImage(src) {
+            const overlay = document.getElementById('overlay');
+            const fullImg = document.getElementById('fullImg');
+            fullImg.src = src;
+            overlay.style.display = 'flex';
+        }
+
+        function closeImage() {
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function createHeartExplosion(e) {
+            const amount = 30;
+            for(let i = 0; i < amount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                heart.innerHTML = '❤️';
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 200 + Math.random() * 400;
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+                heart.style.setProperty('--x', `${x}px`);
+                heart.style.setProperty('--y', `${y}px`);
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
+        }
+
+        function showPage(pageNum) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => {
+                p.classList.remove('active');
+                p.style.display = 'none';
+            });
+            
+            const activePage = document.getElementById('page' + pageNum);
+            if(activePage) {
+                activePage.style.display = 'block';
+                setTimeout(() => {
+                    activePage.classList.add('active');
+                }, 50);
+            }
+
+            const video = document.getElementById('reproductor');
+            if(pageNum === 3) { if(video) video.play(); } else { if(video) video.pause(); }
+        }
+
+        const frasesDinámicas = [
+            "Que tu vida sea un jardín eterno donde solo florezca la alegría más pura, la paz mental y esa risa tuya que tiene el poder mágico de sanar mi alma y llenarme de esperanza nueva cada mañana.",
+            "Admiro con todo mi ser la fuerza inquebrantable con la que enfrentas la vida. Eres el roble sagrado que nos sostiene a todos con una ternura infinita, incluso en medio de las tormentas más fuertes.",
+            "Tu legado no son cosas materiales, sino los valores, la bondad, la humildad y el amor puro que has sembrado en mi corazón. Prometo honrar siempre cada lección que me has dado con tanto sacrificio.",
+            "Mi promesa es cuidarte con la misma paciencia que tú tuviste conmigo, honrar tu nombre en cada paso que dé y recordarte cada segundo de mi vida lo infinitamente especial que eres para este mundo.",
+            "MI PACTO: Te juro lealtad eterna y amor sin condiciones. Mi pacto es ser tu apoyo cuando tus fuerzas flaqueen, tu alegría en los días grises y el escudo que proteja tu paz por el resto de mis días. ¡Eres mi tesoro!",
+            "Deseo para ti una protección divina que te guarde de todo mal. Que el universo conspire a tu favor para que nunca te falte un motivo para sonreír y que siempre camines bajo un cielo lleno de luz.",
+            "Eres la luz que disipa mis miedos. Tu sabiduría no viene de libros, sino de un alma que ha aprendido a amar profundamente. Gracias por ser la antorcha que ilumina el camino hacia mi mejor versión.",
+            "Mi gratitud hacia ti no tiene fin. Gracias por cada oración en silencio, por cada desvelo cuidándome y por creer en mis sueños con más fe que yo mismo. Todo lo que soy y lo que logre será gracias a ti."
+        ];
+
+        function cambiarTexto(i) {
+            const el = document.getElementById('frase-dinamica');
+            el.style.opacity = 0;
+            el.style.transform = 'translateX(-30px)';
+            
+            setTimeout(() => {
+                el.innerText = frasesDinámicas[i];
+                el.style.transform = 'translateX(30px)';
+                el.offsetHeight; 
+                el.style.opacity = 1;
+                el.style.transform = 'translateX(0)';
+            }, 300);
+        }
+    </script>
+</body>
+</html>
+
